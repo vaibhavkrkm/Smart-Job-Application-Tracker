@@ -1,0 +1,99 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<!-- Summary Cards row -->
+<div class="row mb-4">
+    <!-- Bootstrap Grid: col-md-4 means it takes up 1/3 of the screen width -->
+    <div class="col-md-4 mb-2">
+        <div class="card text-center bg-primary text-white border-0 shadow-sm">
+            <div class="card-body">
+                <h5>Total Applied</h5>
+                <h2>{{ total_applied }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card text-center bg-warning text-dark border-0 shadow-sm">
+            <div class="card-body">
+                <h5>Interviews</h5>
+                <h2>{{ active_interviews }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card text-center bg-success text-white border-0 shadow-sm">
+            <div class="card-body">
+                <h5>Offers</h5>
+                <h2>{{ total_offers }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table showing all job data -->
+<h3 class="mb-3">My Applications</h3>
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Date Applied</th>
+                <th>Link</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Django Template Loop -->
+            {% for job in jobs %}
+            <tr>
+                <td class="fw-bold">{{ job.company }}</td>
+                <td>{{ job.role }}</td>
+                <td>
+                    {% if job.status == 'Offer' %}
+                        <span class="badge bg-success">{{ job.status }}</span>
+                    {% elif job.status == 'Interview' %}
+                        <span class="badge bg-warning text-dark">{{ job.status }}</span>
+                    {% elif job.status == 'Assessment' %}
+                        <span class="badge bg-info text-dark">{{ job.status }}</span>
+                    {% elif job.status == 'Applied' %}
+                        <span class="badge bg-primary">{{ job.status }}</span>
+                    {% elif job.status == 'Rejected' %}
+                        <span class="badge bg-danger">{{ job.status }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ job.status }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ job.date_applied }}</td>
+                <td>
+                    <!-- Check if a link exists before rendering the button -->
+                    {% if job.job_link %}
+                        <a href="{{ job.job_link }}" target="_blank" class="btn btn-sm btn-outline-secondary">View Post</a>
+                    {% else %}
+                        <span class="text-muted">No link</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'update_job' job.pk %}" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <form action="{% url 'delete_job' job.pk %}" method="POST" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" aria-label="Delete" onclick="return confirm('Delete this application?');">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <!-- If the database is completely empty -->
+            <tr>
+                <td colspan="6" class="text-center py-4">No jobs added yet. Time to start applying!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

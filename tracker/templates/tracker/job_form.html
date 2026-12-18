@@ -1,0 +1,29 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<!-- Bootstrap Grid to center the form and make it narrow -->
+<div class="row justify-content-center">
+    <div class="col-md-6 mt-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">
+                    {% if form.instance.pk %}Edit Application{% else %}Add New Application{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- "POST" used for sending data securely -->
+                <form method="POST">
+                    {% csrf_token %} <!-- Django's security token -->
+                    
+                    {{ form.as_p }} <!-- generating all inputs automatically using context variable -->
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary">Save Job</button>
+                        <a href="/" class="btn btn-link text-muted mt-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
